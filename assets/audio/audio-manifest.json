@@ -212,6 +212,11 @@
    "loop": true,
    "loopLen": 40.0,
    "kind": "ambience"
+  },
+  "bebek": {
+   "file": "assets/audio/bebek.mp3",
+   "loop": false,
+   "kind": "voice"
   }
  }
 }

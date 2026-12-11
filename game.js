@@ -653,7 +653,7 @@
     playAnimal(id, pan = 0) {
       const map = {
         cow: ['sapi', 1], goat: ['kambing', 1], cat: ['kucing', 1], chicken: ['ayam', 1],
-        elephant: ['gajah', 1], monkey: ['monyet', 1], sheep: ['kambing', 0.78],
+        duck: ['bebek', 1], elephant: ['gajah', 1], monkey: ['monyet', 1], sheep: ['kambing', 0.78],
       };
       const m = map[id];
       if (m && this.shot(m[0], { rate: m[1], pan, bus: 'voice', duck: true, throttle: 0.4 })) return true;
