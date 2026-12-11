@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div id="app" role="application" aria-label="Dunia Kalbu interactive storybook game">
@@ -32,6 +32,16 @@
           <span class="hud-label">Parkir</span>
         </button>
 
+        <div class="vol-wrap">
+          <button id="btnMusicVol" class="hud-btn hud-mute" type="button" aria-label="Volume Musik" title="Volume Musik">
+            <span class="vol-note" aria-hidden="true">🎵</span>
+          </button>
+          <div id="musicVolPanel" class="vol-panel hidden" role="group" aria-label="Volume Musik">
+            <input id="musicVolSlider" type="range" min="0" max="100" value="30" aria-label="Volume Musik" />
+            <span id="musicVolText" class="vol-pct">30%</span>
+          </div>
+        </div>
+
         <button id="btnMute" class="hud-btn hud-mute" type="button" aria-label="Suara" title="Suara On/Off">
           <img id="iconSoundOn" class="hud-icon" src="assets/icons/icon_sound_on.png" alt="Suara Aktif" draggable="false" />
           <img id="iconSoundOff" class="hud-icon hidden" src="assets/icons/icon_sound_off.png" alt="Suara Mati" draggable="false" />
@@ -43,6 +53,6 @@
     <div id="cheerBanner" class="cheer-banner hidden" aria-live="polite"></div>
   </div>
 
-  <script src="game.js?v=2"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>

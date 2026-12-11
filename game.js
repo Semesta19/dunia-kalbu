@@ -18,6 +18,10 @@
   const btnHome = document.getElementById('btnHome');
   const btnBedtime = document.getElementById('btnBedtime');
   const btnMute = document.getElementById('btnMute');
+  const btnMusicVol = document.getElementById('btnMusicVol');
+  const musicVolPanel = document.getElementById('musicVolPanel');
+  const musicVolSlider = document.getElementById('musicVolSlider');
+  const musicVolText = document.getElementById('musicVolText');
   const iconSoundOn = document.getElementById('iconSoundOn');
   const iconSoundOff = document.getElementById('iconSoundOff');
   const cheerBanner = document.getElementById('cheerBanner');
@@ -191,11 +195,15 @@
     kalbuCasualHead: 'assets/kalbu-casual-head.png',
     ayahHead: 'assets/ayah-head.png',
     ibuHead: 'assets/ibu-head.png',
-    // Construction Vehicles (Realistic Gouache PNGs)
+    // Construction Vehicles (Realistic Gouache PNGs + Articulated Motion Parts)
     excavator: 'assets/excavator.png',
+    excavatorBody: 'assets/excavator-body.png',
+    excavatorArm: 'assets/excavator-arm.png',
     bulldozer: 'assets/bulldozer.png',
     mixer: 'assets/mixer.png',
     dumpTruck: 'assets/dump-truck.png',
+    dumpChassis: 'assets/dump-chassis.png',
+    dumpBed: 'assets/dump-bed.png',
     // Farm Vehicles & Buildings (Realistic Gouache PNGs)
     tractor: 'assets/tractor.png',
     waterTruck: 'assets/water-truck.png',
@@ -354,7 +362,7 @@
   //    position, ducks music under animal voices, and limits everything through
   //    a compressor so it stays gentle for little ears.
   // --------------------------------------------------------------------------
-  const BUS_LEVELS = { music: 0.5, amb: 0.8, vehicle: 0.75, sfx: 0.9, voice: 1.0 };
+  const BUS_LEVELS = { music: 0.30, amb: 0.8, vehicle: 0.75, sfx: 0.9, voice: 1.0 };
 
   class AudioEngine {
     constructor() {
@@ -368,6 +376,9 @@
       this.touched = new Set();
       this.lastShot = {};
       this.bus = {};
+      const savedVol = Number(localStorage.getItem('kalbu_music_vol'));
+      this.musicVol = Number.isFinite(savedVol) && localStorage.getItem('kalbu_music_vol') !== null ? clamp(savedVol, 0, 1) : 0.30;
+      BUS_LEVELS.music = this.musicVol;
     }
 
     unlock() {
@@ -409,7 +420,7 @@
 
     async load() {
       try {
-        const res = await fetch('assets/audio/audio-manifest.json?v=2', { cache: 'no-cache' });
+        const res = await fetch('assets/audio/audio-manifest.json?v=5', { cache: 'no-cache' });
         this.manifest = await res.json();
       } catch (e) {
         console.warn('Audio manifest unavailable — open via http:// for full sound.', e);
@@ -434,6 +445,15 @@
         const now = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(now);
         this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9, now, 0.08);
+      }
+    }
+
+    setMusicVolume(v) {
+      this.musicVol = clamp(v, 0, 1);
+      BUS_LEVELS.music = this.musicVol;
+      try { localStorage.setItem('kalbu_music_vol', String(this.musicVol)); } catch (_) {}
+      if (this.bus.music && this.ctx) {
+        this.bus.music.gain.setTargetAtTime(this.musicVol, this.ctx.currentTime, 0.06);
       }
     }
 
@@ -518,7 +538,7 @@
       g.gain.value = 0;
       src.connect(g);
       const panner = this.route(g, d.pan, d.bus);
-      const offset = info.loopLen ? pad + Math.random() * info.loopLen * 0.9 : 0;
+      const offset = info.loopLen ? (d.name === 'music_kks' ? pad : pad + Math.random() * info.loopLen * 0.9) : 0;
       src.start(0, offset);
       g.gain.setTargetAtTime(d.gain, c.currentTime, d.fade / 3);
       return { name: d.name, src, g, panner, gain: d.gain, rate: d.rate, pan: d.pan };
@@ -635,6 +655,7 @@
       this.tone(525, 0.2, 'triangle', 0.12, 0.22);
     }
     playCheer() {
+      if (this.shot('yey', { bus: 'voice', duck: true, gain: 0.95, throttle: 0.5 })) return;
       [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
         this.tone(n, 0.34, 'sine', 0.13, i * 0.1);
         this.tone(n * 2, 0.18, 'sine', 0.04, i * 0.1);
@@ -1023,20 +1044,117 @@
     return { x, y, w, h };
   }
 
-  // Realistic Vehicle Sprites with Live2D-style mechanical motion & Kalbu in the cab!
+  // Realistic Vehicle Sprites with Articulated Motion Graphics & Kalbu in the cab!
   function drawRealisticVehicle(key, cx, bottomY, targetH, opts = {}) {
     const working = !!opts.working;
-    const vibY = working ? Math.sin(time * 28) * 2.2 : Math.sin(time * 3) * 0.8;
-    const tilt = opts.tilt || (working ? Math.sin(time * 12) * 0.025 : 0);
+    const vibY = working ? Math.sin(time * 28) * 1.8 : Math.sin(time * 3) * 0.6;
+    const tilt = opts.tilt || 0;
 
+    // 1. ARTICULATED EXCAVATOR: Grounded tracks/cab + swinging hydraulic boom & bucket!
+    if (key === 'excavator' && hasSprite('excavatorBody') && hasSprite('excavatorArm')) {
+      const rect = drawLivingSprite('excavatorBody', cx, bottomY + vibY, targetH, {
+        breath: 0.005, rot: 0, shadow: opts.shadow !== false,
+      });
+      if (!rect) return null;
+      // Articulated boom arm pivoting at shoulder joint (drawn behind cab window so Kalbu stays visible!)
+      const armImg = sprites.excavatorArm;
+      const pivX = rect.x + rect.w * 0.37;
+      const pivY = rect.y + rect.h * 0.56 + vibY;
+      const armAng = opts.armAngle || 0;
+      ctx.save();
+      ctx.translate(pivX, pivY);
+      ctx.rotate(armAng);
+      ctx.drawImage(armImg, -rect.w * 0.37, -rect.h * 0.56, rect.w, rect.h);
+      ctx.restore();
+
+      if (opts.driver) {
+        drawSpriteCentered(opts.driver, rect.x + rect.w * 0.43, rect.y + rect.h * 0.45 + vibY, rect.h * 0.23, rect.h * 0.23);
+      }
+
+      // Motion-graphic curved scrape/dig arc when digging
+      if (working && Math.abs(armAng) > 0.03) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(246, 206, 102, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.arc(pivX + rect.w * 0.38, pivY + rect.h * 0.14, rect.w * 0.26, -0.35, 0.45);
+        ctx.stroke();
+        ctx.restore();
+      }
+      return rect;
+    }
+
+    // 2. ARTICULATED DUMP TRUCK: Grounded chassis/cab + hydraulic piston + lifting orange dump bed!
+    if (key === 'dumpTruck' && hasSprite('dumpChassis') && hasSprite('dumpBed')) {
+      const rect = drawLivingSprite('dumpChassis', cx, bottomY + vibY, targetH, {
+        breath: 0.004, rot: 0, shadow: opts.shadow !== false,
+      });
+      if (!rect) return null;
+      if (opts.driver) {
+        drawSpriteCentered(opts.driver, rect.x + rect.w * 0.83, rect.y + rect.h * 0.42 + vibY, rect.h * 0.23, rect.h * 0.23);
+      }
+
+      const tipAngle = opts.tipAngle || 0; // positive = lifts front up, dumps out rear!
+      const hingeX = rect.x + rect.w * 0.09;
+      const hingeY = rect.y + rect.h * 0.58 + vibY;
+
+      // Extending steel hydraulic lift piston underneath the bed
+      if (tipAngle > 0.02) {
+        const pBaseX = rect.x + rect.w * 0.48;
+        const pBaseY = rect.y + rect.h * 0.62 + vibY;
+        const dx = rect.w * 0.34;
+        const pTopX = hingeX + dx * Math.cos(-tipAngle);
+        const pTopY = hingeY + dx * Math.sin(-tipAngle) - 4;
+        ctx.save();
+        ctx.strokeStyle = '#6A625B'; ctx.lineWidth = Math.max(7, rect.h * 0.055); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pBaseX, pBaseY); ctx.lineTo(lerp(pBaseX, pTopX, 0.55), lerp(pBaseY, pTopY, 0.55)); ctx.stroke();
+        ctx.strokeStyle = '#D9D4CB'; ctx.lineWidth = Math.max(4, rect.h * 0.032);
+        ctx.beginPath(); ctx.moveTo(lerp(pBaseX, pTopX, 0.45), lerp(pBaseY, pTopY, 0.45)); ctx.lineTo(pTopX, pTopY); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Sand load seated inside the bed (rotates with bed & slides out the rear!)
+      if (opts.showLoad && hasSprite('dumptruckSandLoad')) {
+        const slide = opts.loadSlide || 0;
+        ctx.save();
+        ctx.translate(hingeX, hingeY);
+        ctx.rotate(-tipAngle);
+        drawSpriteCentered('dumptruckSandLoad', rect.w * (0.28 - slide * 0.36), -rect.h * 0.36, rect.w * 0.46, rect.h * 0.32, {
+          alpha: 1 - slide * 0.75,
+        });
+        ctx.restore();
+      }
+
+      // Articulated orange dump bed pivoting upward toward the back
+      ctx.save();
+      ctx.translate(hingeX, hingeY);
+      ctx.rotate(-tipAngle);
+      ctx.drawImage(sprites.dumpBed, -rect.w * 0.09, -rect.h * 0.58, rect.w, rect.h);
+      ctx.restore();
+
+      // Motion-graphic lift arc indicator
+      if (tipAngle > 0.06) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(246, 206, 102, 0.78)';
+        ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.setLineDash([8, 7]);
+        ctx.beginPath();
+        ctx.arc(hingeX + rect.w * 0.54, hingeY - rect.h * 0.25, rect.h * 0.35, -0.9, 0.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      return rect;
+    }
+
+    // 3. STANDARD REALISTIC VEHICLE (Bulldozer, Molen, Tractor, Water Truck)
     const rect = drawLivingSprite(key, cx, bottomY + vibY, targetH, {
-      breath: working ? 0.02 : 0.006,
+      breath: working ? 0.014 : 0.005,
       rot: tilt,
       shadow: opts.shadow !== false,
     });
     if (!rect) return null;
 
-    // Overlay Builder/Farmer Kalbu cleanly inside the vehicle's cab window!
     if (opts.driver && rect.w > 110) {
       const cabMap = {
         excavator: { rx: 0.43, ry: 0.45, s: 0.16 },
@@ -1055,31 +1173,60 @@
       }
     }
 
-    // Extra visual effect overlays for realistic action feedback
-    if (key === 'mixer' && working) {
-      // Rotating specular sheen across the mixer drum
-      ctx.save();
+    // 4. MOLEN (CEMENT MIXER): Continuous spinning drum stripes + motion arc + wet concrete pour!
+    if (key === 'mixer') {
       const drumX = rect.x + rect.w * 0.34;
-      const drumY = rect.y + rect.h * 0.32;
-      const sheenShift = Math.sin(time * 7) * rect.h * 0.12;
-      const sg = ctx.createRadialGradient(drumX, drumY + sheenShift, 4, drumX, drumY + sheenShift, rect.w * 0.2);
-      sg.addColorStop(0, 'rgba(255, 252, 240, 0.36)');
-      sg.addColorStop(1, 'rgba(255, 252, 240, 0)');
-      ctx.fillStyle = sg;
+      const drumY = rect.y + rect.h * 0.35 + vibY;
+      const drumRx = rect.w * 0.21;
+      const drumRy = rect.h * 0.22;
+      const spinSpeed = working ? 5.5 : 1.1;
+      const spinPhase = (time * spinSpeed * 28) % 42;
+
+      // Animated rotating diagonal stripes clipped inside the drum silhouette
+      ctx.save();
+      ctx.translate(drumX, drumY);
+      ctx.rotate(-0.14);
       ctx.beginPath();
-      ctx.ellipse(drumX, drumY, rect.w * 0.22, rect.h * 0.2, -0.12, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.ellipse(0, 0, drumRx, drumRy, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = working ? 'rgba(92, 152, 198, 0.38)' : 'rgba(92, 152, 198, 0.20)';
+      for (let sy = -drumRy * 2; sy < drumRy * 2.5; sy += 42) {
+        ctx.beginPath();
+        ctx.moveTo(-drumRx * 1.4, sy + spinPhase - 12);
+        ctx.lineTo(drumRx * 1.4, sy + spinPhase - 26);
+        ctx.lineTo(drumRx * 1.4, sy + spinPhase - 8);
+        ctx.lineTo(-drumRx * 1.4, sy + spinPhase + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Sweeping glossy specular highlight on rotating drum
+      const sg = ctx.createLinearGradient(0, -drumRy, 0, drumRy);
+      sg.addColorStop(0, 'rgba(255, 252, 240, 0.34)');
+      sg.addColorStop(0.4, 'rgba(255, 252, 240, 0.04)');
+      sg.addColorStop(1, 'rgba(92, 67, 50, 0.14)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(-drumRx, -drumRy, drumRx * 2, drumRy * 2);
       ctx.restore();
 
-      // Realistic textured creamy-gray wet concrete slurry pouring from rear chute!
-      const sx = rect.x + rect.w * 0.03;
-      const sy = rect.y + rect.h * 0.48;
-      if (hasSprite('wetConcretePour')) {
-        const pourH = rect.h * 0.54;
-        drawSpriteCentered('wetConcretePour', sx - rect.w * 0.04, sy + pourH * 0.28, null, pourH, {
-          flipX: true,
-          alpha: 0.96,
-        });
+      if (working) {
+        // Curved motion-graphic rotation indicator around the spinning drum
+        ctx.save();
+        ctx.strokeStyle = 'rgba(246, 206, 102, 0.85)';
+        ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(drumX, drumY, drumRy * 1.18, -1.9 + Math.sin(time * 6) * 0.2, -0.7 + Math.sin(time * 6) * 0.2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Realistic textured creamy-gray wet concrete slurry pouring from rear chute!
+        const sx = rect.x + rect.w * 0.03;
+        const sy = rect.y + rect.h * 0.48;
+        if (hasSprite('wetConcretePour')) {
+          const pourH = rect.h * 0.54;
+          drawSpriteCentered('wetConcretePour', sx - rect.w * 0.04, sy + pourH * 0.28, null, pourH, {
+            flipX: true, alpha: 0.96,
+          });
+        }
       }
     }
 
@@ -1290,11 +1437,12 @@
   // Declarative audio mixer per frame (Remotion-style desired state)
   function declareSceneAudio() {
     sfx.frameBegin();
+    const bgm = sfx.has('music_kks') ? 'music_kks' : 'music_day';
     if (scene === 'home') {
-      sfx.want('amb', 'amb_birds', { gain: 0.75, bus: 'amb' });
-      sfx.want('music', 'music_day', { gain: 0.42, bus: 'music' });
+      sfx.want('music', bgm, { gain: 0.85, bus: 'music' });
     } else if (scene === 'construction') {
-      sfx.want('amb', 'amb_site', { gain: 0.72, bus: 'amb' });
+      sfx.want('amb', 'amb_site', { gain: 0.68, bus: 'amb' });
+      sfx.want('music', bgm, { gain: 0.62, bus: 'music' });
       const engMap = { excavator: 'eng_excavator', bulldozer: 'eng_bulldozer', mixer: 'eng_truck', dump: 'eng_truck' };
       const rate = conState.animating ? 1.28 : 0.96;
       sfx.want('engine', engMap[conState.vehicle], { gain: conState.animating ? 0.68 : 0.36, rate, bus: 'vehicle' });
@@ -1304,8 +1452,8 @@
         else if (conState.vehicle === 'mixer') sfx.want('mach', 'mixer_drum', { gain: 0.68, bus: 'vehicle' });
       }
     } else if (scene === 'farm') {
-      sfx.want('amb', 'amb_farm', { gain: 0.78, bus: 'amb' });
-      sfx.want('music', 'music_day', { gain: 0.34, bus: 'music' });
+      sfx.want('amb', 'amb_farm', { gain: 0.72, bus: 'amb' });
+      sfx.want('music', bgm, { gain: 0.68, bus: 'music' });
       const isWater = farmState.driveMode === 'water' || (farmState.stage === 2 && !farmState.driving);
       const pan = panOf(W * farmState.vehicleX);
       sfx.want('engine', isWater ? 'eng_truck' : 'eng_tractor', {
@@ -1315,24 +1463,23 @@
         sfx.want('mach', 'water_spray', { gain: 0.62, pan, bus: 'vehicle' });
       }
     } else if (scene === 'animals') {
-      sfx.want('amb', 'amb_farm', { gain: 0.8, bus: 'amb' });
-      if (animalState.page === 0) sfx.want('amb2', 'amb_pond', { gain: 0.55, pan: 0.5, bus: 'amb' });
-      sfx.want('music', 'music_day', { gain: 0.36, bus: 'music' });
+      sfx.want('amb', 'amb_farm', { gain: 0.74, bus: 'amb' });
+      if (animalState.page === 0) sfx.want('amb2', 'amb_pond', { gain: 0.52, pan: 0.5, bus: 'amb' });
+      sfx.want('music', bgm, { gain: 0.70, bus: 'music' });
     } else if (scene === 'karimun') {
-      sfx.want('amb', 'amb_birds', { gain: 0.7, bus: 'amb' });
+      sfx.want('music', bgm, { gain: 0.65, bus: 'music' });
       if (karimunState.mode === 'drive') {
         const fast = karimunState.driving;
         sfx.want('engine', 'eng_karimun', { gain: fast ? 0.68 : 0.34, rate: fast ? 1.28 : 0.92, bus: 'vehicle' });
         if (fast) sfx.want('tires', 'road_tires', { gain: 0.55, bus: 'vehicle' });
       } else {
-        sfx.want('music', 'music_day', { gain: 0.38, bus: 'music' });
         if (pointerDown && karimunState.washTool === 'hose') {
           sfx.want('mach', 'water_spray', { gain: 0.68, bus: 'sfx' });
         }
       }
     } else if (scene === 'bedtime') {
       sfx.want('amb', 'amb_night', { gain: 0.85, bus: 'amb' });
-      sfx.want('music', 'music_night', { gain: 0.58, bus: 'music' });
+      sfx.want('music', 'music_night', { gain: 0.95, bus: 'music' });
       if (bedState.t < 3.6) {
         sfx.want('engine', 'eng_karimun', { gain: 0.25, rate: 0.85, pan: 0.4, bus: 'vehicle' });
       }
@@ -1343,6 +1490,22 @@
   btnHome.addEventListener('pointerdown', (e) => { e.stopPropagation(); sfx.unlock(); goToScene('home'); });
   btnBedtime.addEventListener('pointerdown', (e) => { e.stopPropagation(); sfx.unlock(); goToScene('bedtime'); });
   btnMute.addEventListener('pointerdown', (e) => { e.stopPropagation(); sfx.unlock(); sfx.toggleMute(); });
+
+  // Subtle parent music volume slider (default 30% gentle)
+  musicVolSlider.value = Math.round(sfx.musicVol * 100);
+  musicVolText.textContent = `${musicVolSlider.value}%`;
+  btnMusicVol.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    sfx.unlock();
+    musicVolPanel.classList.toggle('hidden');
+  });
+  musicVolPanel.addEventListener('pointerdown', (e) => e.stopPropagation());
+  musicVolSlider.addEventListener('input', () => {
+    sfx.unlock();
+    const pct = Number(musicVolSlider.value);
+    musicVolText.textContent = `${pct}%`;
+    sfx.setMusicVolume(pct / 100);
+  });
 
   // --------------------------------------------------------------------------
   // 9. HOME MAP SCENE (2.5D Parallax + 4 Realistic Picture Cards)
@@ -1532,11 +1695,16 @@
         drawLivingSprite('containerSand', boxX, groundY + 22, boxH, { breath: 0, alpha: fillAmt, shadow: false });
       }
 
-      // 3. Choreographed Excavator motion + visible lifted sand load arcing into container
-      const rockTilt = conState.animating ? Math.sin(a * Math.PI * 2) * 0.048 : 0;
-      const shiftX = conState.animating ? Math.sin(a * Math.PI) * 24 : 0;
-      drawRealisticVehicle('excavator', W * 0.43 + shiftX, groundY + 14 + susp * 0.6, vehH, {
-        working: conState.animating, tilt: rockTilt, driver: 'kalbuBuilderHead',
+      // 3. Articulated Excavator arm digging down into sand pile, then lifting & swinging sand load!
+      let armAngle = 0;
+      if (conState.animating) {
+        if (a < 0.38) armAngle = easeInOut(a / 0.38) * 0.19; // dip down to scrape sand
+        else if (a < 0.78) armAngle = lerp(0.19, -0.22, easeInOut((a - 0.38) / 0.40)); // lift up!
+        else armAngle = lerp(-0.22, 0, easeInOut((a - 0.78) / 0.22));
+      }
+      const shiftX = conState.animating ? Math.sin(a * Math.PI) * 18 : 0;
+      drawRealisticVehicle('excavator', W * 0.43 + shiftX, groundY + 14 + susp * 0.5, vehH, {
+        working: conState.animating, armAngle, driver: 'kalbuBuilderHead',
       });
 
       if (conState.animating && a > 0.22 && a < 0.88) {
@@ -1612,27 +1780,23 @@
       const pileScale = clamp(0.45 + p * 0.22 + (dumpCycle > 0.42 ? (dumpCycle - 0.42) * 0.35 : 0), 0.45, 1.25);
       drawLivingSprite('fullPile', W * 0.30, groundY + 18, 84 * s * pileScale, { breath: 0 });
 
-      const tipTilt = dumpCycle > 0.22 && dumpCycle < 0.82 ? -Math.sin(((dumpCycle - 0.22) / 0.6) * Math.PI) * 0.14 : 0;
-      const truckX = W * 0.58 - (conState.animating ? Math.sin(dumpCycle * Math.PI) * 26 : 0);
+      const tipAngle = dumpCycle > 0.18 && dumpCycle < 0.86
+        ? Math.sin(((dumpCycle - 0.18) / 0.68) * Math.PI) * 0.56
+        : 0;
+      const loadSlide = dumpCycle > 0.28 ? clamp((dumpCycle - 0.28) / 0.48, 0, 1) : 0;
+      const truckX = W * 0.58 - (conState.animating ? Math.sin(dumpCycle * Math.PI) * 18 : 0);
 
-      // Textured sand load seated naturally in the Dump Truck bed, sliding out during tip!
-      if (!conState.done) {
-        const slideT = dumpCycle > 0.3 ? clamp((dumpCycle - 0.3) / 0.48, 0, 1) : 0;
-        const loadX = lerp(truckX - 34 * s, W * 0.34, easeInOut(slideT));
-        const loadY = lerp(groundY - vehH * 0.52, groundY - 22 * s, slideT * slideT);
-        drawSpriteCentered('dumptruckSandLoad', loadX, loadY, 118 * s, 58 * s, {
-          rot: tipTilt * 1.4,
-          alpha: 1 - slideT * 0.85,
-        });
-      }
-
-      drawRealisticVehicle('dumpTruck', truckX, groundY + 14 + susp * 0.5, vehH * 0.9, {
-        working: conState.animating, tilt: tipTilt, driver: 'kalbuBuilderHead',
+      drawRealisticVehicle('dumpTruck', truckX, groundY + 14 + susp * 0.4, vehH * 0.9, {
+        working: conState.animating,
+        tipAngle,
+        showLoad: !conState.done && loadSlide < 0.95,
+        loadSlide,
+        driver: 'kalbuBuilderHead',
       });
 
-      if (conState.animating && dumpCycle > 0.32 && dumpCycle < 0.78 && Math.random() < 0.55) {
-        spawnBurst(W * 0.36, groundY - 32 * s, 'sand', 3, '#D9B172');
-        spawnBurst(W * 0.32, groundY - 14 * s, 'dust', 1, '#E8D4B0');
+      if (conState.animating && dumpCycle > 0.30 && dumpCycle < 0.80 && Math.random() < 0.65) {
+        spawnBurst(truckX - 115 * s, groundY - 36 * s, 'sand', 3, '#D9B172');
+        spawnBurst(W * 0.31, groundY - 12 * s, 'dust', 1, '#E8D4B0');
       }
     }
 
@@ -2264,6 +2428,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     sfx.unlock();
+    musicVolPanel.classList.add('hidden');
     pointerDown = true;
     const { x, y } = getCanvasPos(e);
     parallax.targetX = (x / W - 0.5) * 2;

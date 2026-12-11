@@ -139,6 +139,50 @@ html, body {
   height: 34px;
 }
 
+.vol-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vol-note {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.vol-panel {
+  position: absolute;
+  top: 66px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  border: 2.5px solid rgba(92, 67, 50, 0.24);
+  background: var(--pill-bg);
+  box-shadow: var(--pill-shadow);
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.vol-panel input[type="range"] {
+  width: 120px;
+  height: 28px;
+  accent-color: #8BB892;
+  touch-action: pan-x;
+  cursor: pointer;
+}
+
+.vol-pct {
+  min-width: 38px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-brown);
+  text-align: right;
+}
+
 .hud-label {
   letter-spacing: 0.2px;
 }
