@@ -1,0 +1,217 @@
+{
+ "pad": 0.15,
+ "sounds": {
+  "eng_excavator": {
+   "file": "assets/audio/eng_excavator.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "engine"
+  },
+  "eng_bulldozer": {
+   "file": "assets/audio/eng_bulldozer.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "engine"
+  },
+  "eng_truck": {
+   "file": "assets/audio/eng_truck.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "engine"
+  },
+  "eng_tractor": {
+   "file": "assets/audio/eng_tractor.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "engine"
+  },
+  "eng_karimun": {
+   "file": "assets/audio/eng_karimun.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "engine"
+  },
+  "hydraulic": {
+   "file": "assets/audio/hydraulic.mp3",
+   "loop": true,
+   "loopLen": 3.0,
+   "kind": "machine"
+  },
+  "tracks": {
+   "file": "assets/audio/tracks.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "machine"
+  },
+  "mixer_drum": {
+   "file": "assets/audio/mixer_drum.mp3",
+   "loop": true,
+   "loopLen": 7.27,
+   "kind": "machine"
+  },
+  "water_spray": {
+   "file": "assets/audio/water_spray.mp3",
+   "loop": true,
+   "loopLen": 4.0,
+   "kind": "machine"
+  },
+  "road_tires": {
+   "file": "assets/audio/road_tires.mp3",
+   "loop": true,
+   "loopLen": 6.0,
+   "kind": "machine"
+  },
+  "rocks_pour": {
+   "file": "assets/audio/rocks_pour.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "dirt_scoop": {
+   "file": "assets/audio/dirt_scoop.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "dirt_drop": {
+   "file": "assets/audio/dirt_drop.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "concrete_pour": {
+   "file": "assets/audio/concrete_pour.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "backup_beep": {
+   "file": "assets/audio/backup_beep.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "horn_truck": {
+   "file": "assets/audio/horn_truck.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "horn_tractor": {
+   "file": "assets/audio/horn_tractor.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "horn_karimun": {
+   "file": "assets/audio/horn_karimun.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "start_diesel": {
+   "file": "assets/audio/start_diesel.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "start_car": {
+   "file": "assets/audio/start_car.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "air_brake": {
+   "file": "assets/audio/air_brake.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "whoosh": {
+   "file": "assets/audio/whoosh.mp3",
+   "loop": false,
+   "kind": "ui"
+  },
+  "whoosh_down": {
+   "file": "assets/audio/whoosh_down.mp3",
+   "loop": false,
+   "kind": "ui"
+  },
+  "plow_soil": {
+   "file": "assets/audio/plow_soil.mp3",
+   "loop": false,
+   "kind": "sfx"
+  },
+  "amb_birds": {
+   "file": "assets/audio/amb_birds.mp3",
+   "loop": true,
+   "loopLen": 24.0,
+   "kind": "ambience"
+  },
+  "amb_site": {
+   "file": "assets/audio/amb_site.mp3",
+   "loop": true,
+   "loopLen": 24.0,
+   "kind": "ambience"
+  },
+  "amb_pond": {
+   "file": "assets/audio/amb_pond.mp3",
+   "loop": true,
+   "loopLen": 24.0,
+   "kind": "ambience"
+  },
+  "amb_night": {
+   "file": "assets/audio/amb_night.mp3",
+   "loop": true,
+   "loopLen": 24.0,
+   "kind": "ambience"
+  },
+  "music_day": {
+   "file": "assets/audio/music_day.mp3",
+   "loop": true,
+   "loopLen": 25.263152,
+   "kind": "music"
+  },
+  "music_night": {
+   "file": "assets/audio/music_night.mp3",
+   "loop": true,
+   "loopLen": 33.103447,
+   "kind": "music"
+  },
+  "sapi": {
+   "file": "assets/audio/sapi.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "kambing": {
+   "file": "assets/audio/kambing.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "kucing": {
+   "file": "assets/audio/kucing.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "ayam": {
+   "file": "assets/audio/ayam.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "gajah": {
+   "file": "assets/audio/gajah.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "monyet": {
+   "file": "assets/audio/monyet.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "mobil": {
+   "file": "assets/audio/mobil.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "ambulans": {
+   "file": "assets/audio/ambulans.mp3",
+   "loop": false,
+   "kind": "voice"
+  },
+  "amb_farm": {
+   "file": "assets/audio/amb_farm.mp3",
+   "loop": true,
+   "loopLen": 40.0,
+   "kind": "ambience"
+  }
+ }
+}
