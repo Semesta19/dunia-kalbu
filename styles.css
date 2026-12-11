@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Dunia Kalbu — Tactile Matte Storybook Styles (iPad Landscape & Portrait)
+   ========================================================================== */
+
+:root {
+  --bg-cream: #F7EEDA;
+  --ink-brown: #5C4332;
+  --pill-bg: rgba(252, 246, 234, 0.9);
+  --pill-shadow: 0 6px 18px rgba(92, 67, 50, 0.16);
+  --safe-top: env(safe-area-inset-top, 12px);
+  --safe-right: env(safe-area-inset-right, 14px);
+  --safe-bottom: env(safe-area-inset-bottom, 12px);
+  --safe-left: env(safe-area-inset-left, 14px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-cream);
+  font-family: "Quicksand", "Nunito", "Rounded Mplus 1c", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* Floating top bar — keeps corners clear and easy for little hands */
+.hud-bar {
+  position: fixed;
+  top: max(12px, var(--safe-top));
+  left: max(14px, var(--safe-left));
+  right: max(14px, var(--safe-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 60px;
+  height: 60px;
+  padding: 0 14px;
+  border-radius: 30px;
+  border: 3px solid rgba(92, 67, 50, 0.22);
+  background: var(--pill-bg);
+  box-shadow: var(--pill-shadow);
+  color: var(--ink-brown);
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+  touch-action: manipulation;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hud-btn:active {
+  transform: scale(0.92);
+}
+
+.hud-btn svg,
+.hud-btn .hud-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.hud-home {
+  min-width: 68px;
+  height: 68px;
+  border-radius: 34px;
+  background: rgba(255, 248, 234, 0.96);
+  border-color: rgba(201, 111, 83, 0.45);
+}
+
+.hud-home svg,
+.hud-home .hud-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.hud-bedtime {
+  background: rgba(236, 232, 247, 0.94);
+  border-color: rgba(114, 102, 152, 0.35);
+}
+
+.hud-mute {
+  min-width: 58px;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 29px;
+  opacity: 0.94;
+}
+
+.hud-mute svg,
+.hud-mute .hud-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.hud-label {
+  letter-spacing: 0.2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Gentle non-blocking cheer banner */
+.cheer-banner {
+  position: fixed;
+  top: max(18px, var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.95);
+  border: 3px solid #E5B95C;
+  box-shadow: 0 8px 24px rgba(92, 67, 50, 0.18);
+  color: var(--ink-brown);
+  font-size: clamp(18px, 2.6vw, 24px);
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 25;
+  white-space: nowrap;
+  animation: gentlePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes gentlePop {
+  0% { transform: translate(-50%, -18px) scale(0.86); opacity: 0; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+
+/* Compact adjustments for smaller portrait screens */
+@media (max-width: 540px) {
+  .hud-btn {
+    min-width: 52px;
+    height: 52px;
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .hud-home {
+    min-width: 58px;
+    height: 58px;
+  }
+  .hud-label {
+    display: none;
+  }
+}

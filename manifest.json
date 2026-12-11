@@ -1,0 +1,18 @@
+{
+  "name": "Dunia Kalbu — Tiny Builders & Tiny Farm",
+  "short_name": "Dunia Kalbu",
+  "description": "Calm, touch-first storybook playground for Kalbu with construction vehicles, farm, animals, and the yellow Karimun.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7EEDA",
+  "theme_color": "#D4EBF4",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

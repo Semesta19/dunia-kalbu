@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dunia Kalbu" />
+  <meta name="theme-color" content="#D4EBF4" />
+  <title>Dunia Kalbu — Tiny Builders &amp; Tiny Farm</title>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" role="application" aria-label="Dunia Kalbu interactive storybook game">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Minimal, toddler-safe floating top bar with Nano storybook icons -->
+    <header id="topBar" class="hud-bar" aria-label="Navigasi">
+      <div class="hud-left">
+        <button id="btnHome" class="hud-btn hud-home hidden" type="button" aria-label="Kembali ke Peta Utama" title="Peta Utama">
+          <img class="hud-icon" src="assets/icons/icon_home.png" alt="Home" draggable="false" />
+        </button>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnBedtime" class="hud-btn hud-bedtime" type="button" aria-label="Parkir dan Istirahat" title="Parkir &amp; Tidur">
+          <img class="hud-icon" src="assets/icons/icon_parkir.png" alt="Parkir" draggable="false" />
+          <span class="hud-label">Parkir</span>
+        </button>
+
+        <button id="btnMute" class="hud-btn hud-mute" type="button" aria-label="Suara" title="Suara On/Off">
+          <img id="iconSoundOn" class="hud-icon" src="assets/icons/icon_sound_on.png" alt="Suara Aktif" draggable="false" />
+          <img id="iconSoundOff" class="hud-icon hidden" src="assets/icons/icon_sound_off.png" alt="Suara Mati" draggable="false" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Gentle celebration toast (non-blocking, auto-fades) -->
+    <div id="cheerBanner" class="cheer-banner hidden" aria-live="polite"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
