@@ -409,7 +409,7 @@
 
     async load() {
       try {
-        const res = await fetch('assets/audio/audio-manifest.json');
+        const res = await fetch('assets/audio/audio-manifest.json?v=2', { cache: 'no-cache' });
         this.manifest = await res.json();
       } catch (e) {
         console.warn('Audio manifest unavailable — open via http:// for full sound.', e);
