@@ -217,6 +217,17 @@
    "file": "assets/audio/bebek.mp3",
    "loop": false,
    "kind": "voice"
+  },
+  "music_kks": {
+   "file": "assets/audio/music_kks.mp3",
+   "loop": true,
+   "loopLen": 206.333243,
+   "kind": "music"
+  },
+  "yey": {
+   "file": "assets/audio/yey.mp3",
+   "loop": false,
+   "kind": "voice"
   }
  }
 }
