@@ -420,7 +420,7 @@
 
     async load() {
       try {
-        const res = await fetch('assets/audio/audio-manifest.json?v=5', { cache: 'no-cache' });
+        const res = await fetch('assets/audio/audio-manifest.json?v=6', { cache: 'no-cache' });
         this.manifest = await res.json();
       } catch (e) {
         console.warn('Audio manifest unavailable — open via http:// for full sound.', e);
@@ -577,10 +577,10 @@
 
     duck(dur) {
       const now = this.ctx.currentTime;
-      for (const k of ['music', 'amb']) {
+      for (const k of ['music', 'amb', 'vehicle']) {
         const p = this.bus[k].gain;
         p.cancelScheduledValues(now);
-        p.setTargetAtTime(BUS_LEVELS[k] * 0.4, now, 0.05);
+        p.setTargetAtTime(BUS_LEVELS[k] * (k === 'vehicle' ? 0.25 : 0.4), now, 0.05);
         p.setTargetAtTime(BUS_LEVELS[k], now + dur, 0.35);
       }
     }
@@ -655,7 +655,7 @@
       this.tone(525, 0.2, 'triangle', 0.12, 0.22);
     }
     playCheer() {
-      if (this.shot('yey', { bus: 'voice', duck: true, gain: 0.95, throttle: 0.5 })) return;
+      if (this.shot('yey', { bus: 'voice', duck: true, gain: 1.25, throttle: 0.4 })) return;
       [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
         this.tone(n, 0.34, 'sine', 0.13, i * 0.1);
         this.tone(n * 2, 0.18, 'sine', 0.04, i * 0.1);
